@@ -120,6 +120,27 @@ export const movieService = {
       };
     }
   },
+
+  getWatchProviders: async () => {
+    try {
+      const response = await api.get("/watch/providers/movie", {
+        params: { watch_region: "US" },
+      });
+      return response.data.results || [];
+    } catch (error) {
+      console.error("Error fetching watch providers:", error);
+      return [];
+    }
+  },
+};
+
+// Mapping of platform names to TMDB provider IDs (US region)
+export const PLATFORM_IDS = {
+  Netflix: 8,
+  "Amazon Prime": 9,
+  "Disney+": 337,
+  Hulu: 15,
+  "HBO Max": 384,
 };
 
 export { IMAGE_BASE_URL };

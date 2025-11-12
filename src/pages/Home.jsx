@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import MovieCard from "../components/MovieCard";
 import MovieModal from "../components/MovieModal";
-import { movieService } from "../services/api";
+import { movieService, PLATFORM_IDS } from "../services/api";
 
 function Home() {
   const location = useLocation();
@@ -129,10 +129,25 @@ function Home() {
         filterParams["vote_count.gte"] = filters.popularity;
       }
 
+      // Handle streaming platform filtering
+      if (filters.platforms && filters.platforms.length > 0) {
+        // Map platform names to provider IDs
+        const providerIds = filters.platforms
+          .map((platform) => PLATFORM_IDS[platform])
+          .filter((id) => id !== undefined);
+
+        if (providerIds.length > 0) {
+          // Use with_watch_providers parameter - comma-separated for OR logic
+          // TMDB returns movies available on ANY of the selected platforms
+          filterParams.with_watch_providers = providerIds.join(",");
+          filterParams.watch_region = "US";
+        }
+      }
+
       const data = await movieService.discoverMovies(filterParams);
       let filtered = data.results || [];
 
-      // Client-side filtering for keywords and platforms (not available in TMDB API directly)
+      // Client-side filtering for keywords (not available in TMDB API directly)
       if (filters.keywords) {
         const keywordLower = filters.keywords.toLowerCase();
         filtered = filtered.filter(
